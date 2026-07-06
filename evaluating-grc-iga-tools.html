@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluating 21 GRC and IGA tools — what I was actually looking for — Yahya Maasher</title>
+<meta name="description" content="By the time I got to this project, I'd built a risk register, run an access review, executed an audit cycle, and assessed control effectiveness…">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14181F;
+  --paper:#EDEFEA;
+  --paper-2:#E3E6DE;
+  --slate:#35506B;
+  --slate-deep:#233647;
+  --amber:#C98A2C;
+  --sage:#4B7A5B;
+  --line:#C7CBC2;
+  --muted:#5B6058;
+  --white:#FAFAF7;
+  --radius:3px;
+}
+
+*{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
+}
+
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Inter', system-ui, sans-serif;
+  line-height:1.6;
+  font-size:16px;
+}
+
+a{ color:inherit; }
+::selection{ background:var(--amber); color:var(--white); }
+
+:focus-visible{
+  outline:2px solid var(--slate-deep);
+  outline-offset:3px;
+}
+
+.wrap{
+  max-width:1120px;
+  margin:0 auto;
+  padding:0 28px;
+}
+
+.wrap-narrow{
+  max-width:760px;
+  margin:0 auto;
+  padding:0 28px;
+}
+
+h1,h2,h3{
+  font-family:'Archivo', system-ui, sans-serif;
+  font-weight:700;
+  letter-spacing:-0.01em;
+  margin:0;
+  color:var(--ink);
+}
+
+.mono{
+  font-family:'IBM Plex Mono', monospace;
+  letter-spacing:0.02em;
+}
+
+/* --- Finding tag: the signature element --- */
+.tag{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-family:'IBM Plex Mono', monospace;
+  font-size:12px;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  color:var(--slate-deep);
+  border:1px solid var(--slate-deep);
+  border-radius:var(--radius);
+  padding:4px 10px;
+  background:rgba(53,80,107,0.05);
+}
+.tag.closed{
+  color:var(--sage);
+  border-color:var(--sage);
+  background:rgba(75,122,91,0.06);
+}
+.tag .dot{
+  width:6px; height:6px; border-radius:50%;
+  background:currentColor;
+  flex-shrink:0;
+}
+
+/* --- Header --- */
+header{
+  position:sticky; top:0; z-index:50;
+  background:rgba(237,239,234,0.92);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);
+}
+.nav{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 0;
+}
+.nav-name{
+  font-family:'Archivo', sans-serif;
+  font-weight:800;
+  font-size:18px;
+  text-decoration:none;
+}
+.nav-links{
+  display:flex; gap:28px;
+  list-style:none; margin:0; padding:0;
+  font-size:14px;
+  font-weight:500;
+}
+.nav-links a{
+  text-decoration:none;
+  color:var(--muted);
+  border-bottom:1px solid transparent;
+  padding-bottom:2px;
+  transition:color 0.15s, border-color 0.15s;
+}
+.nav-links a:hover{ color:var(--ink); border-color:var(--ink); }
+.nav-toggle{ display:none; background:none; border:1px solid var(--ink); border-radius:var(--radius); padding:8px 12px; font-family:'IBM Plex Mono',monospace; font-size:13px; cursor:pointer; }
+
+/* --- Hero --- */
+.hero{
+  padding:96px 0 80px;
+  display:grid;
+  grid-template-columns:1.15fr 0.85fr;
+  gap:56px;
+  align-items:start;
+}
+.eyebrow{ margin-bottom:18px; }
+.hero h1{
+  font-size:clamp(34px, 4.6vw, 54px);
+  line-height:1.08;
+}
+.hero h1 span{ color:var(--slate); }
+.hero-sub{
+  margin-top:22px;
+  max-width:46ch;
+  font-size:18px;
+  color:var(--muted);
+}
+.hero-cta{
+  margin-top:32px;
+  display:flex; gap:14px; flex-wrap:wrap;
+}
+.btn{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:13px;
+  letter-spacing:0.03em;
+  text-decoration:none;
+  padding:13px 22px;
+  border-radius:var(--radius);
+  display:inline-block;
+  transition:transform 0.15s, background 0.15s;
+  border:none;
+  cursor:pointer;
+}
+.btn-primary{ background:var(--slate-deep); color:var(--white); }
+.btn-primary:hover{ background:var(--ink); transform:translateY(-1px); }
+.btn-ghost{ border:1px solid var(--ink); color:var(--ink); background:transparent; }
+.btn-ghost:hover{ background:var(--ink); color:var(--white); }
+
+/* hero evidence stack */
+.evidence-stack{ display:flex; flex-direction:column; gap:14px; }
+.evidence-card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px 18px;
+  position:relative;
+}
+.evidence-card::before{
+  content:'';
+  position:absolute; left:0; top:14px; bottom:14px;
+  width:3px;
+  background:var(--slate);
+  border-radius:0 2px 2px 0;
+}
+.evidence-num{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--muted); display:block; margin-bottom:6px; }
+.evidence-stat{ font-family:'Archivo', sans-serif; font-weight:800; font-size:26px; line-height:1; }
+.evidence-label{ font-size:13px; color:var(--muted); margin-top:4px; }
+
+section{ padding:64px 0; }
+.section-head{
+  display:flex; align-items:baseline; justify-content:space-between;
+  margin-bottom:36px;
+  border-bottom:1px solid var(--line);
+  padding-bottom:18px;
+  flex-wrap:wrap; gap:12px;
+}
+.section-head h2{ font-size:clamp(24px,3vw,32px); }
+.section-num{ font-family:'IBM Plex Mono', monospace; color:var(--muted); font-size:14px; }
+
+/* --- About --- */
+.about-grid{ display:grid; grid-template-columns:1.4fr 1fr; gap:48px; }
+.about-body p{ margin:0 0 16px; color:var(--ink); max-width:62ch; }
+.credentials{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px; }
+.credentials li{ display:flex; gap:12px; font-size:14px; border-left:2px solid var(--line); padding-left:14px; }
+.credentials strong{ display:block; font-size:14px; }
+.credentials span{ color:var(--muted); font-size:13px; }
+
+/* --- Case studies / blog cards --- */
+.cases{ display:grid; grid-template-columns:repeat(2, 1fr); gap:22px; }
+.case-card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:26px;
+  display:flex; flex-direction:column; gap:14px;
+  transition:border-color 0.15s, transform 0.15s;
+  text-decoration:none;
+  color:var(--ink);
+}
+.case-card:hover{ border-color:var(--slate); transform:translateY(-2px); }
+.case-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.case-card h3{ font-size:19px; margin-top:2px; }
+.case-outcome{ font-size:14px; color:var(--muted); padding-top:10px; border-top:1px dashed var(--line); }
+.case-outcome strong{ color:var(--ink); }
+
+/* --- LEM Security block --- */
+.lem{
+  background:var(--slate-deep);
+  color:var(--white);
+  border-radius:6px;
+  padding:52px 44px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:40px;
+  align-items:center;
+}
+.lem h2{ color:var(--white); font-size:clamp(24px,3vw,30px); }
+.lem p{ color:#C9D2D9; max-width:48ch; }
+.lem .tag{ color:var(--amber); border-color:var(--amber); background:rgba(201,138,44,0.1); margin-bottom:16px; }
+.lem-panel{ background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.15); border-radius:var(--radius); padding:22px; }
+.lem-panel div{ display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.1); font-size:14px; }
+.lem-panel div:last-child{ border-bottom:none; }
+.lem-panel span:first-child{ color:#9FB0BC; }
+.lem-cta{ margin-top:22px; }
+.lem .btn-primary{ background:var(--amber); color:var(--ink); }
+.lem .btn-primary:hover{ background:#E0A44A; }
+
+/* --- Skills --- */
+.skill-group{ margin-bottom:28px; }
+.skill-group h3{ font-family:'IBM Plex Mono', monospace; font-size:13px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); font-weight:500; margin-bottom:14px; }
+.pills{ display:flex; flex-wrap:wrap; gap:8px; }
+.pill{ font-size:13px; padding:7px 13px; background:var(--white); border:1px solid var(--line); border-radius:20px; color:var(--ink); }
+
+/* --- Contact --- */
+.contact{ text-align:center; padding:80px 0 100px; }
+.contact h2{ font-size:clamp(28px,4vw,40px); }
+.contact p{ color:var(--muted); max-width:44ch; margin:16px auto 32px; }
+.contact-links{ display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+
+footer{
+  border-top:1px solid var(--line);
+  padding:26px 0;
+  font-size:13px;
+  color:var(--muted);
+  display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+}
+
+/* ===================== BLOG ===================== */
+
+.blog-hero{ padding:64px 0 40px; }
+.blog-hero h1{ font-size:clamp(30px,4.2vw,44px); }
+.blog-hero p{ color:var(--muted); font-size:17px; max-width:56ch; margin-top:16px; }
+
+.blog-list{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:18px;
+  padding-bottom:80px;
+}
+.blog-card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:24px 28px;
+  text-decoration:none;
+  color:var(--ink);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  transition:border-color 0.15s, transform 0.15s;
+}
+.blog-card:hover{ border-color:var(--slate); transform:translateX(3px); }
+.blog-card-top{ display:flex; justify-content:space-between; align-items:baseline; gap:14px; flex-wrap:wrap; }
+.blog-card h2{ font-size:20px; }
+.blog-card-num{ font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--muted); white-space:nowrap; }
+.blog-card p{ margin:0; color:var(--muted); font-size:14.5px; max-width:70ch; }
+.blog-card-cv{
+  margin-top:6px;
+  font-size:13px;
+  font-style:italic;
+  color:var(--slate-deep);
+  border-left:2px solid var(--slate);
+  padding-left:12px;
+}
+
+/* Post page */
+.post-header{ padding:56px 0 20px; border-bottom:1px solid var(--line); }
+.back-link{
+  display:inline-flex; align-items:center; gap:6px;
+  font-family:'IBM Plex Mono', monospace;
+  font-size:13px;
+  color:var(--muted);
+  text-decoration:none;
+  margin-bottom:24px;
+}
+.back-link:hover{ color:var(--ink); }
+.post-header h1{ font-size:clamp(28px,4.4vw,42px); line-height:1.12; margin-top:16px; }
+.post-meta{ display:flex; gap:12px; align-items:center; margin-top:18px; flex-wrap:wrap; }
+
+.post-cv{
+  margin:32px 0 8px;
+  background:var(--white);
+  border:1px solid var(--line);
+  border-left:3px solid var(--slate);
+  border-radius:var(--radius);
+  padding:18px 22px;
+}
+.post-cv .mono{ font-size:11px; color:var(--muted); display:block; margin-bottom:8px; }
+.post-cv p{ margin:0; font-style:italic; font-size:15px; }
+
+.post-body{ padding:40px 0 80px; font-size:17px; }
+.post-body p{ margin:0 0 22px; max-width:68ch; }
+
+.screenshot-placeholder{
+  margin:32px 0;
+  border:1.5px dashed var(--slate);
+  border-radius:var(--radius);
+  background:rgba(53,80,107,0.04);
+  padding:36px 24px;
+  text-align:center;
+}
+.screenshot-placeholder .tag{ margin-bottom:14px; }
+.screenshot-placeholder p{
+  margin:0 auto;
+  max-width:50ch;
+  font-size:13.5px;
+  color:var(--muted);
+  font-family:'IBM Plex Mono', monospace;
+}
+.screenshot-placeholder .icon{
+  font-size:22px;
+  display:block;
+  margin-bottom:10px;
+  color:var(--slate);
+}
+
+.post-nav{
+  border-top:1px solid var(--line);
+  padding:32px 0 64px;
+  display:flex;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+}
+
+/* --- Responsive --- */
+@media (max-width:860px){
+  .hero{ grid-template-columns:1fr; gap:40px; padding:64px 0 48px; }
+  .about-grid{ grid-template-columns:1fr; }
+  .cases{ grid-template-columns:1fr; }
+  .lem{ grid-template-columns:1fr; padding:36px 26px; }
+  .nav-links{
+    position:absolute; top:100%; left:0; right:0;
+    background:var(--paper);
+    flex-direction:column;
+    padding:18px 28px;
+    border-bottom:1px solid var(--line);
+    display:none;
+    gap:16px;
+  }
+  .nav-links.open{ display:flex; }
+  .nav-toggle{ display:inline-block; }
+}
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="nav-name" href="../../index.html">Yahya Maasher</a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">Menu</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../../index.html#about">About</a></li>
+      <li><a href="../../index.html#work">Work</a></li>
+      <li><a href="../index.html">Blog</a></li>
+      <li><a href="../../index.html#lem">LEM Security</a></li>
+      <li><a href="../../index.html#contact">Contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<div class="wrap-narrow">
+  <div class="post-header">
+    <a class="back-link" href="../index.html">&larr; All posts</a>
+    <span class="tag mono">06 / 07 &middot; FIELD NOTE</span>
+    <h1>Evaluating 21 GRC and IGA tools — what I was actually looking for</h1>
+  </div>
+
+  <div class="post-body">
+    <div class="post-cv">
+      <span class="mono">CV BULLET</span>
+      <p>Shortlisted GRC/IGA tooling by evaluating 21 platforms across 3 tiers and delivering a gap-mapped recommendation report that shaped the tooling roadmap</p>
+    </div>
+    <p>By the time I got to this project, I'd built a risk register, run an access review, executed an audit cycle, and assessed control effectiveness across 20 issues. That context meant the research wasn't abstract market analysis. It was: given what I've actually seen at Lemonav, what would help?</p>
+    <div class="screenshot-placeholder">
+      <span class="icon">&#9633;</span>
+      <span class="tag">Screenshot pending</span>
+      <p>UAR_Tool_Research_and_Reflection.docx — overview table showing all 7 UAR tools evaluated, split into hands-on tier and research tier, with key feature columns</p>
+    </div>
+    <p>The 21 tools were split across three tiers. The first was tools I could access through free or community versions. The second was enterprise tools requiring paid licences, researched through documentation and vendor demos. The third was tools I'd already used in context during the programme. Running a 58-row manual access review in a spreadsheet teaches you things that reading a product description doesn't. You understand why reviewer fatigue is real. When managers get an access review request and the spreadsheet has been through several people with inconsistent formatting and unclear instructions, completion rates drop. Tools that surface the highest-risk decisions first — rather than presenting every entry with equal weight — address a problem I'd actually experienced, not a hypothetical one.</p>
+    <div class="screenshot-placeholder">
+      <span class="icon">&#9633;</span>
+      <span class="tag">Screenshot pending</span>
+      <p>UAR tool hands-on comparison — notes from free-tier tools tested (e.g. Veza, Cerby, Zluri) showing the access review interface</p>
+    </div>
+    <p>One tool that stood out was Cerby. Most enterprise IAM conversation assumes SSO compatibility — you're managing access through Okta or Azure AD and everything can be connected via SCIM or SAML. The reality is that a lot of tools in any SaaS stack don't support those protocols. At Lemonav, that included Figma, Notion, Loom, Trello, and several others. If those tools aren't in the SSO, they're not in the automated deprovisioning workflow either. Cerby addresses specifically that problem — managing access for apps that can't be brought into standard IAM architecture. It was a gap I'd already flagged when reviewing deprovisioning failures. RSA Archer came up consistently in senior UK GRC job postings. It's worth understanding why. It's not a UAR-specific tool — it's a broad GRC platform where access reviews are treated as a compliance control within a larger risk management programme. That positions it differently from SailPoint or Veza, which are purpose-built for identity governance.</p>
+    <div class="screenshot-placeholder">
+      <span class="icon">&#9633;</span>
+      <span class="tag">Screenshot pending</span>
+      <p>Recommendations report — final output mapping each tool recommendation to the specific Lemonav gap it would address, with rationale column</p>
+    </div>
+    <p>The recommendations report mapped each tool against documented gaps from the programme: the manual UAR process, the absence of a central vulnerability management platform, the deprovisioning failures, the need for a proper risk register tool rather than a spreadsheet. Tying the research to evidence from earlier in the programme made the recommendations more defensible than a generic feature comparison would have. The main thing I'd do differently: more hands-on time with the enterprise tier tools. Free trials give you enough to assess the interface and core workflow, but enterprise GRC platforms are often designed around customisation and integration that you can't properly evaluate without working in a real deployment. That's a limitation of the research context, and worth being honest about when presenting the findings.</p>
+  </div>
+
+  <div class="post-nav">
+    <a class="btn btn-ghost" href="control-in-place-vs-control-working.html">&larr; The difference between a control being in place and a control working</a>
+    <a class="btn btn-primary" href="security-awareness-training-real-incidents.html">Writing a security awareness training plan grounded in real incidents &rarr;</a>
+  </div>
+</div>
+
+<footer class="wrap-narrow" style="border-top:1px solid var(--line);padding:26px 0;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;">
+  <span>&copy; <span id="year"></span> Yahya Maasher</span>
+  <span class="mono">Manchester, UK</span>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  if (navToggle && navLinks) {
+    navToggle.addEventListener('click', () => {
+      const isOpen = navLinks.classList.toggle('open');
+      navToggle.setAttribute('aria-expanded', isOpen);
+    });
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+});
+
+</script>
+</body>
+</html>

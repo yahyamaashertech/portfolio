@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building a risk register for a 20-person SaaS company — Yahya Maasher</title>
+<meta name="description" content="Most risk registers I'd seen before looked like they'd been started with good intentions and abandoned around the fifth row. The structure was there,…">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="nav-name" href="../../index.html">Yahya Maasher</a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">Menu</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../../index.html#about">About</a></li>
+      <li><a href="../../index.html#work">Work</a></li>
+      <li><a href="../index.html">Blog</a></li>
+      <li><a href="../../index.html#lem">LEM Security</a></li>
+      <li><a href="../../index.html#contact">Contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<div class="wrap-narrow">
+  <div class="post-header">
+    <a class="back-link" href="../index.html">&larr; All posts</a>
+    <span class="tag mono">02 / 07 &middot; FIELD NOTE</span>
+    <h1>Building a risk register for a 20-person SaaS company</h1>
+  </div>
+
+  <div class="post-body">
+    <div class="post-cv">
+      <span class="mono">CV BULLET</span>
+      <p>Built an 11-risk heat map that let leadership cut through noise and direct remediation budget to the risks that actually mattered</p>
+    </div>
+    <p>Most risk registers I'd seen before looked like they'd been started with good intentions and abandoned around the fifth row. The structure was there, the columns were labelled, but the content was vague and nothing felt like it had been written by someone who'd actually looked at the environment. The risk register for Lemonav was the most demanding piece of work in the internship. It had four parts: the register itself, a dashboard, a heat map, and a CISO-level presentation. Running them in sequence rather than treating them as separate tasks made a big difference to the output.</p>
+    <div class="screenshot-placeholder">
+      <span class="icon">&#9633;</span>
+      <span class="tag">Screenshot pending</span>
+      <p>Risk_Register_Complete.xlsx — full register showing all 11 risks with risk statements, inherent scores, controls applied, and residual scores</p>
+    </div>
+    <p>The starting point was identifying actual risks — not 'cyber attack' as a category, but specific scenarios with specific causes. Credential compromise because MFA isn't enforced across all tools. Data exposure because a Google Drive folder has permissions set too broadly. Residual access from a contractor whose project ended three months ago with no automated deprovisioning. Each is a distinct risk with its own likelihood, impact, and treatment path. The register uses two scoring passes. Inherent risk is the score before controls. Residual risk is the score after them. The gap between the two is telling — a high inherent score with a low residual means controls are working. A small gap means they aren't doing much. I used decimal likelihood scores rather than rounding to whole numbers. A risk where controls are doing about 60% of their job shouldn't score the same as one where they're doing 100%. Rounding would have been dishonest about the residual exposure.</p>
+    <div class="screenshot-placeholder">
+      <span class="icon">&#9633;</span>
+      <span class="tag">Screenshot pending</span>
+      <p>Risk dashboard tab — pie chart showing percentage of total risk exposure per category</p>
+    </div>
+    <p>Partway through the project, the CIO flagged something: a hidden admin page on the company website with no authentication, accessible from the public internet. That became R-11, added mid-project with an inherent score of 25 — the maximum on a 5x5 scale — and a 120-day remediation target given the network changes required.</p>
+    <div class="screenshot-placeholder">
+      <span class="icon">&#9633;</span>
+      <span class="tag">Screenshot pending</span>
+      <p>Risk heat map from CISO PowerPoint — 5x5 grid with 9 plotted risk categories and residual scoring table</p>
+    </div>
+    <p>The heat map was built for the CISO presentation, not as decoration. Two of the 11 risks shared a category, so I averaged their scores and plotted a single point rather than cluttering the grid. Nine dots total, all in the yellow medium zone except Application Security, which sat in green at a residual score of 4.8. The presentation required different thinking from the register. A CISO doesn't need to review every risk. They need to know which items require a decision, what the options are, and what the recommendation is. I structured it around the top risks by residual score, proposed treatments with realistic timelines, and the trade-offs where there wasn't a clean solution. The one thing I'd change: involving risk owners earlier. I built the register and then presented it, which meant some ownership assignments were challenged at the presentation stage. Involving people during the build means they come in already understanding the scoring rather than questioning it after the fact.</p>
+  </div>
+
+  <div class="post-nav">
+    <a class="btn btn-ghost" href="writing-first-information-security-policy.html">&larr; Writing Lemonav's first Information Security Policy</a>
+    <a class="btn btn-primary" href="rejecting-vendors-third-party-risk-assessments.html">Rejecting vendors: what third-party risk assessments actually involve &rarr;</a>
+  </div>
+</div>
+
+<footer class="wrap-narrow" style="border-top:1px solid var(--line);padding:26px 0;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;">
+  <span>&copy; <span id="year"></span> Yahya Maasher</span>
+  <span class="mono">Manchester, UK</span>
+</footer>
+
+<script src="../../script.js"></script>
+</body>
+</html>
